@@ -77,8 +77,8 @@ pub fn render_html(report: &Report) -> String {
     if let Some(provenance) = &report.provenance {
         out.push_str("<section><h2>Reproducibility and provenance</h2><table><tbody>");
         let mut rows = Vec::new();
-        if let Some(value) = &provenance.quosep_version {
-            rows.push(("Quosep version".to_owned(), value.clone()));
+        for (name, value) in &provenance.component_versions {
+            rows.push((format!("{name} SemVer"), value.clone()));
         }
         if let Some(value) = &provenance.source_revision {
             rows.push(("Source revision".to_owned(), value.clone()));
