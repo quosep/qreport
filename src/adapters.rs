@@ -209,7 +209,7 @@ pub fn optimization_report(circuit: &Circuit, result: &OptimizationResult) -> Re
         title: "Quosep optimization proposals".into(),
         authors: vec!["Quosep".into()],
         abstract_text: Some(
-            "QOpt generated proof-aware rewrite proposals using the QProof SemVer release. Proposals are not applied to the input circuit.".into(),
+            "QOpt generated proof-aware rewrite proposals using the QProof SemVer release. This is a proposal-only report; proposals are not applied to the input circuit.".into(),
         ),
         sections: vec![
             Section::new("Proof catalog").with_block(Block::Paragraph(format!(
@@ -625,7 +625,7 @@ mod tests {
         let result = generate_candidates(&circuit, &ProofCatalog::qproof()).unwrap();
         let report = proof_report(&result);
         let tex = crate::render(&report, crate::LatexConfig::default()).unwrap();
-        assert!(tex.contains("QProof catalog revision"));
+        assert!(tex.contains("QProof version"));
         assert!(tex.contains("pauli.x.involution"));
         assert!(tex.contains("Verified"));
         assert!(tex.contains("Theorem reference"));
