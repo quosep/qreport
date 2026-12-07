@@ -38,7 +38,27 @@ The default QReport build remains a small standalone renderer. Enable `platform-
 quosep-qreport = { git = "https://github.com/quosep/qreport", rev = "c07288ce808a1d916a87f85d97fdeb9ee994ed46", features = ["platform-adapters"] }
 ~~~
 
-The feature exposes `execution_report`, `optimization_report`, and `shrink_report`. It preserves backend/plan metadata, proof rule and theorem references, shrink completion status and oracle trace. QCI negative controls render as open quantikz controls. These are in-process Rust adapters, not yet a versioned serialized artifact schema. QCUDA, Benchmarks, and QOrchestrator adapters remain future work.
+The feature exposes `execution_report`, `optimization_report`, and `shrink_report`. It preserves backend/plan metadata, proof rule and theorem references, shrink completion status and oracle trace. QCI negative controls render as open quantikz controls. These are in-process Rust adapters, not yet a versioned serialized artifact schema. QExperiment reports are also available through `experiment_report`, including paired summaries from recorded observations. QCUDA, Benchmarks, and QOrchestrator adapters remain future work.
+
+### QExperiment reports
+
+With `platform-adapters`, QReport can turn a validated QExperiment protocol
+and its recorded observations into a structured report:
+
+~~~rust
+use quosep_qreport::{experiment_report, render, LatexConfig};
+use quosep_qexperiment::Experiment;
+
+let experiment = Experiment::from_json(&std::fs::read_to_string("experiment.json")?)?;
+let report = experiment_report(&experiment)?;
+let tex = render(&report, LatexConfig::default())?;
+std::fs::write("experiment-report.tex", tex)?;
+~~~
+
+The adapter includes arm/workload/environment metadata, per-trial correctness
+and execution status, paired summaries where available, and recorded provenance.
+It does not execute trials or invent missing data. Unsupported comparison kinds
+are identified rather than silently treated as paired analyses.
 
 ### Circuit structure and selected optimization reports
 
