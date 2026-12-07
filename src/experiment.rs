@@ -197,3 +197,73 @@ fn format_map(values: &BTreeMap<String, String>) -> String {
     if values.is_empty() { "None".into() }
     else { values.iter().map(|(key, value)| format!("{key}={value}")).collect::<Vec<_>>().join("; ") }
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use quosep_qexperiment::{
+        AnalysisPlan, Arm, Comparison, ComparisonKind, CorrectnessStatus, Environment,
+        MetricValue, Observation, Trial, TrialKind, Workload, PROTOCOL_VERSION,
+    };
+
+    fn sample_experiment() -> Experiment {
+        let mut provenance = BTreeMap::new();
+        provenance.insert("qsim_revision".into(), "abc123".into());
+        provenance.insert("seed_policy".into(), "fixed".into());
+        Experiment {
+            id: "exp-1".into(),
+            protocol_version: PROTOCOL_VERSION,
+            question: "Does the candidate reduce runtime?".into(),
+            hypothesis: Some("The candidate reduces runtime.".into()),
+            arms: vec![
+                Arm { id: "control".into(), name: "Baseline".into(), role: ArmRole::Control, configuration: "original".into() },
+                Arm { id: "candidate".into(), name: "Optimized".into(), role: ArmRole::Treatment, configuration: "optimized".into() },
+            ],
+            workloads: vec![Workload {
+                id: "w1".into(), fingerprint: "sha256:workload".into(),
+                generator: None, parameters: BTreeMap::new(),
+            }],
+            environments: vec![Environment {
+                id: "env1".into(), host: Some("test-host".into()),
+                operating_system: Some("Linux".into()), runtime: Some("Rust".into()),
+                compiler: None, device: None, dependency_revisions: BTreeMap::new(),
+                resource_limits: BTreeMap::new(),
+            }],
+            trials: vec![
+                Trial { id: "c1".into(), arm_id: "control".into(), workload_id: "w1".into(), environment_id: "env1".into(), seed: Some(7), run_order: 1, replicate: 1, kind: TrialKind::Measurement },
+                Trial { id: "t1".into(), arm_id: "candidate".into(), workload_id: "w1".into(), environment_id: "env1".into(), seed: Some(7), run_order: 2, replicate: 1, kind: TrialKind::Measurement },
+            ],
+            observations: vec![
+                Observation { id: "oc1".into(), trial_id: "c1".into(), metrics: vec![MetricValue { name: "wall_time".into(), value: 10.0, unit: "ms".into() }], correctness: CorrectnessStatus::Passed, execution_status: "completed".into(), artifact_refs: Vec::new() },
+                Observation { id: "ot1".into(), trial_id: "t1".into(), metrics: vec![MetricValue { name: "wall_time".into(), value: 8.0, unit: "ms".into() }], correctness: CorrectnessStatus::Passed, execution_status: "completed".into(), artifact_refs: Vec::new() },
+            ],
+            comparisons: vec![Comparison {
+                id: "paired".into(), kind: ComparisonKind::Paired,
+                arm_ids: vec!["control".into(), "candidate".into()],
+                metric_names: vec!["wall_time".into()],
+            }],
+            analysis_plan: AnalysisPlan::default(),
+            provenance,
+        }
+    }
+
+    #[test]
+    fn renders_experiment_metadata_and_paired_summary() {
+        let report = experiment_report(&sample_experiment()).unwrap();
+        let json = crate::render_json(&report).unwrap();
+        assert!(json.contains("Experiment overview"));
+        assert!(json.contains("Trial and correctness status"));
+        assert!(json.contains("Mean control"));
+        assert!(json.contains("2.000000 ms"));
+        assert!(json.contains("qsim_revision"));
+        assert!(json.contains("seed_policy"));
+    }
+
+    #[test]
+    fn rejects_invalid_experiment_before_rendering() {
+        let mut experiment = sample_experiment();
+        experiment.protocol_version += 1;
+        assert!(experiment_report(&experiment).is_err());
+    }
+}
