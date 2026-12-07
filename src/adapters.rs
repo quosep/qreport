@@ -230,6 +230,7 @@ pub fn optimization_report(circuit: &Circuit, result: &OptimizationResult) -> Re
                 ("QProof version".into(), result.qproof_version.into()),
                 ("QProof source revision".into(), result.qproof_source_revision.unwrap_or("unavailable").into()),
                 ("QProof source revision".into(), result.qproof_source_revision.unwrap_or("unavailable").into()),
+                ("QProof source revision".into(), result.qproof_source_revision.unwrap_or("unavailable").into()),
             ],
             ..ReportProvenance::default()
         }),
@@ -340,7 +341,7 @@ pub fn proof_report(result: &OptimizationResult) -> Report {
         sections: vec![
             Section::new("Proof catalog")
                 .with_block(Block::Paragraph(format!(
-                    "QProof version: {}",
+                    "QProof version: {}. Source revision: {}",
                     result.qproof_version,
                     result.qproof_source_revision.unwrap_or("unavailable")
                 )))
