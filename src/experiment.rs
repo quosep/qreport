@@ -1,8 +1,10 @@
 use std::collections::BTreeMap;
 
-use quosep_qexperiment::{ArmRole, ComparisonKind, Experiment, ExperimentError, QEXPERIMENT_VERSION};
+use quosep_qexperiment::{
+    ArmRole, ComparisonKind, Experiment, ExperimentError, QEXPERIMENT_VERSION,
+};
 
-use crate::{Block, Report, ReportProvenance, Section, Table, QREPORT_VERSION};
+use crate::{Block, QREPORT_VERSION, Report, ReportProvenance, Section, Table};
 
 #[derive(Debug, thiserror::Error)]
 pub enum ExperimentReportError {
