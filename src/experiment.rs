@@ -325,8 +325,8 @@ fn format_map(values: &BTreeMap<String, String>) -> String {
 mod tests {
     use super::*;
     use quosep_qexperiment::{
-        AnalysisPlan, Arm, Comparison, ComparisonKind, CorrectnessStatus, Environment,
-        MetricValue, Observation, PROTOCOL_VERSION, Trial, TrialKind, Workload,
+        AnalysisPlan, Arm, Comparison, ComparisonKind, CorrectnessStatus, Environment, MetricValue,
+        Observation, PROTOCOL_VERSION, Trial, TrialKind, Workload,
     };
 
     fn sample_experiment() -> Experiment {
