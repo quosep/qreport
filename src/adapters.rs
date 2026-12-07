@@ -26,7 +26,7 @@ pub fn execution_report(
         vec!["Field".into(), "Value".into()],
         vec![
             vec!["Example".into(), example.into()],
-            vec!["QCI version".into(), circuit.ir_version.clone()],
+            vec!["QCI version".into(), circuit.qci_version.clone()],
             vec!["Backend".into(), plan.backend.as_str().into()],
             vec!["Selection".into(), format!("{:?}", plan.reason)],
             vec!["Execution mode".into(), format!("{:?}", plan.request.mode)],
