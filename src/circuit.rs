@@ -289,10 +289,7 @@ pub fn optimization_application_report(
                     "QOpt".into(),
                     "9784704a0c3cf7730b128be31889c2fc84955036".into(),
                 ),
-                (
-                    "QProof version".into(),
-                    quosep_qopt::QPROOF_VERSION.into(),
-                ),
+                ("QProof version".into(), quosep_qopt::QPROOF_VERSION.into()),
                 (
                     "QProof source revision".into(),
                     quosep_qopt::QPROOF_SOURCE_REVISION.into(),
