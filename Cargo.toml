@@ -1,6 +1,6 @@
 [package]
 name = "quosep-qreport"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.85"
 description = "LaTeX report generation for the Quosep quantum development platform"
@@ -27,9 +27,9 @@ thiserror = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 quosep-qci = { git = "https://github.com/quosep/qci", rev = "e449fa5bc9743557078e98579f15b56059ad557e", default-features = false, optional = true }
-quosep-qsim = { git = "https://github.com/quosep/qsim", rev = "5c2dceb0642e1dc764f17d3f637951851aa3e09f", optional = true }
-quosep-qplanner = { git = "https://github.com/quosep/qplanner", rev = "17bf044d3463fbb9f7541e45c727da76d50509e1", optional = true }
+quosep-qsim = { git = "https://github.com/quosep/qsim", rev = "17474db6a2a86c05ed8bc28805b9360a18b8dfd5", optional = true }
+quosep-qplanner = { git = "https://github.com/quosep/qplanner", rev = "06c0c02f803b1f581e87c7fd957333acc54f234c", optional = true }
 quosep-qopt = { git = "https://github.com/quosep/qopt", rev = "b181e44ba22e5e62d3d9a1007e62d5e11cae27c6", optional = true }
-quosep-qshrink = { git = "https://github.com/quosep/qshrink", rev = "85d9ace2251f5c113e712ba52b3a9df37f9874a9", optional = true }
+quosep-qshrink = { git = "https://github.com/quosep/qshrink", rev = "a094c3266b85a4edf240d824b304c2141799b35e", optional = true }
 
 quosep-qexperiment = { git = "https://github.com/quosep/qexperiment", rev = "67134a05e238a2a30c943e269608fb8ead20112c", optional = true }
