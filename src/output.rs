@@ -5,9 +5,9 @@ use thiserror::Error;
 use crate::{Block, Report, Table};
 
 /// QDB report schema identifier for serialized QReport documents.
-pub const QDB_SCHEMA_ID: &str = "quosep.qreport";
-/// Current QDB report schema version.
-pub const QDB_SCHEMA_VERSION: u32 = 1;
+pub const QREPORT_SCHEMA_ID: &str = "quosep.qreport";
+/// QReport component SemVer; governs the report document contract.
+pub const QREPORT_VERSION: &str = env!("CARGO_PKG_VERSION");
 /// QDB format label for the JSON report document.
 pub const QDB_FORMAT_JSON: &str = "json";
 
@@ -17,14 +17,14 @@ pub enum OutputError {
     Json(#[from] serde_json::Error),
 }
 
-/// Serializes the structured report model as versioned, machine-readable JSON.
+/// Serializes the structured report model as SemVer-governed, machine-readable JSON.
 ///
 /// The schema version is explicit. TrustedLatex values are serialized as source
 /// text and must not be treated as safe input when rendered or compiled elsewhere.
 pub fn render_json(report: &Report) -> Result<String, OutputError> {
     let document = serde_json::json!({
-        "schema": QDB_SCHEMA_ID,
-        "schema_version": QDB_SCHEMA_VERSION,
+        "schema": QREPORT_SCHEMA_ID,
+        "qreport_version": QREPORT_VERSION,
         "report": report,
     });
     Ok(serde_json::to_string_pretty(&document)?)
@@ -32,8 +32,8 @@ pub fn render_json(report: &Report) -> Result<String, OutputError> {
 
 /// Converts the structured report model into a JSON value for QDB's report API.
 ///
-/// Store this value with Database::store_report using QDB_SCHEMA_ID,
-/// QDB_SCHEMA_VERSION, and QDB_FORMAT_JSON. QDB owns record IDs and timestamps;
+/// Store this value with Database::store_report using QREPORT_SCHEMA_ID,
+/// QREPORT_VERSION, and QDB_FORMAT_JSON. QDB owns record IDs and timestamps;
 /// this function only serializes the report document.
 pub fn render_qdb_document(report: &Report) -> Result<serde_json::Value, OutputError> {
     Ok(serde_json::to_value(report)?)
@@ -331,10 +331,10 @@ mod tests {
     }
 
     #[test]
-    fn json_has_explicit_schema_version() {
+    fn json_records_component_semver() {
         let json = render_json(&sample_report()).unwrap();
         assert!(json.contains("\"schema\": \"quosep.qreport\""));
-        assert!(json.contains("\"schema_version\": 1"));
+        assert!(json.contains(&format!("\"qreport_version\": \"{}\"", QREPORT_VERSION)));
     }
 
     #[test]
@@ -342,8 +342,8 @@ mod tests {
         let report = sample_report();
         let document = render_qdb_document(&report).unwrap();
         assert_eq!(document["title"], "A < B");
-        assert_eq!(QDB_SCHEMA_ID, "quosep.qreport");
-        assert_eq!(QDB_SCHEMA_VERSION, 1);
+        assert_eq!(QREPORT_SCHEMA_ID, "quosep.qreport");
+        assert_eq!(QREPORT_VERSION, env!("CARGO_PKG_VERSION"));
         assert_eq!(QDB_FORMAT_JSON, "json");
     }
 
