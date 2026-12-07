@@ -1,17 +1,17 @@
 use std::collections::BTreeMap;
 
-use quosep_qci::{Circuit, Gate, Operation};
-use quosep_qopt::{OptimizationResult, ProofStatus};
-use quosep_qplanner::ExecutionPlan;
-use quosep_qshrink::ShrinkResult;
-use quosep_qsim::ExecutionOutput;
+use quosep_qci::{Circuit, Gate, Operation, QCI_VERSION};
+use quosep_qopt::{OptimizationResult, ProofStatus, QOPT_VERSION, QPROOF_SOURCE_REVISION, QPROOF_VERSION};
+use quosep_qplanner::{ExecutionPlan, QPLANNER_VERSION};
+use quosep_qshrink::{ShrinkResult, QSHRINK_VERSION};
+use quosep_qsim::{ExecutionOutput, QSIM_VERSION};
 
-use crate::{Block, CircuitCell, CircuitDiagram, Report, ReportProvenance, Section, Table};
-const QCI_REVISION: &str = "58230c4e90c189a62f125ded9116c4f4eea54140";
-const QSIM_REVISION: &str = "b62c496c02452ece42db77589fecb08f0cb7e66d";
-const QPLANNER_REVISION: &str = "bf7f7b733e93c0e3eef79649d1f601b67f4c18a1";
-const QOPT_REVISION: &str = "9784704a0c3cf7730b128be31889c2fc84955036";
-const QSHRINK_REVISION: &str = "0cedb5f67772cd07150caf43a8b6e0d2794cef28";
+use crate::{Block, CircuitCell, CircuitDiagram, Report, ReportProvenance, Section, Table, QREPORT_VERSION};
+const QCI_REVISION: &str = "e449fa5bc9743557078e98579f15b56059ad557e";
+const QSIM_REVISION: &str = "17474db6a2a86c05ed8bc28805b9360a18b8dfd5";
+const QPLANNER_REVISION: &str = "06c0c02f803b1f581e87c7fd957333acc54f234c";
+const QOPT_REVISION: &str = "b181e44ba22e5e62d3d9a1007e62d5e11cae27c6";
+const QSHRINK_REVISION: &str = "a094c3266b85a4edf240d824b304c2141799b35e";
 
 /// Builds a LaTeX-ready execution report from the canonical QCI circuit,
 /// QPlanner plan, and QSim result. No component state is mutated.
@@ -46,6 +46,12 @@ pub fn execution_report(
             Section::new("Execution result").with_block(Block::Table(execution_output_table(output))),
         ],
         provenance: Some(ReportProvenance {
+            component_versions: vec![
+                ("QCI".into(), QCI_VERSION.into()),
+                ("QSim".into(), QSIM_VERSION.into()),
+                ("QPlanner".into(), QPLANNER_VERSION.into()),
+                ("QReport".into(), QREPORT_VERSION.into()),
+            ],
             component_revisions: vec![
                 ("QCI".into(), QCI_REVISION.into()),
                 ("QSim".into(), QSIM_REVISION.into()),
@@ -224,13 +230,16 @@ pub fn optimization_report(circuit: &Circuit, result: &OptimizationResult) -> Re
             )),
         ],
         provenance: Some(ReportProvenance {
+            component_versions: vec![
+                ("QCI".into(), QCI_VERSION.into()),
+                ("QOpt".into(), QOPT_VERSION.into()),
+                ("QProof".into(), QPROOF_VERSION.into()),
+                ("QReport".into(), QREPORT_VERSION.into()),
+            ],
             component_revisions: vec![
                 ("QCI".into(), QCI_REVISION.into()),
                 ("QOpt".into(), QOPT_REVISION.into()),
-                ("QProof version".into(), result.qproof_version.into()),
-                ("QProof source revision".into(), result.qproof_source_revision.unwrap_or("unavailable").into()),
-                ("QProof source revision".into(), result.qproof_source_revision.unwrap_or("unavailable").into()),
-                ("QProof source revision".into(), result.qproof_source_revision.unwrap_or("unavailable").into()),
+                ("QProof".into(), QPROOF_SOURCE_REVISION.into()),
             ],
             ..ReportProvenance::default()
         }),
@@ -350,9 +359,14 @@ pub fn proof_report(result: &OptimizationResult) -> Report {
             Section::new("Rejected candidates").with_block(Block::Table(rejected)),
         ],
         provenance: Some(ReportProvenance {
+            component_versions: vec![
+                ("QOpt".into(), QOPT_VERSION.into()),
+                ("QProof".into(), result.qproof_version.into()),
+                ("QReport".into(), QREPORT_VERSION.into()),
+            ],
             component_revisions: vec![
                 ("QOpt".into(), QOPT_REVISION.into()),
-                ("QProof version".into(), result.qproof_version.into()),
+                ("QProof".into(), QPROOF_SOURCE_REVISION.into()),
             ],
             ..ReportProvenance::default()
         }),
@@ -433,6 +447,12 @@ pub fn shrink_report(
             Section::new("Reduction trace").with_block(Block::Table(trace)),
         ],
         provenance: Some(ReportProvenance {
+            component_versions: vec![
+                ("QCI".into(), QCI_VERSION.into()),
+                ("QSim".into(), QSIM_VERSION.into()),
+                ("QShrink".into(), QSHRINK_VERSION.into()),
+                ("QReport".into(), QREPORT_VERSION.into()),
+            ],
             component_revisions: vec![
                 ("QCI".into(), QCI_REVISION.into()),
                 ("QSim".into(), QSIM_REVISION.into()),
