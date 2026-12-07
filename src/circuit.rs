@@ -1,10 +1,10 @@
 use std::collections::BTreeMap;
 
-use quosep_qci::{Circuit, Operation};
-use quosep_qopt::SelectedOptimizationResult;
+use quosep_qci::{Circuit, Operation, QCI_VERSION};
+use quosep_qopt::{SelectedOptimizationResult, QOPT_VERSION, QPROOF_SOURCE_REVISION, QPROOF_VERSION};
 use thiserror::Error;
 
-use crate::{Block, Report, Section, Table};
+use crate::{Block, Report, ReportProvenance, Section, Table, QREPORT_VERSION};
 
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
 pub enum CircuitAnalysisError {
@@ -188,12 +188,16 @@ pub fn circuit_report(circuit: &Circuit) -> Result<Report, CircuitAnalysisError>
         title: "Quosep circuit structure report".into(),
         authors: vec!["Quosep".into()],
         abstract_text: Some("Structural metrics are computed from the validated canonical QCI circuit. Circuit depth uses an ASAP dependency schedule over quantum operands and controls; barriers synchronize their operands without adding a gate layer.".into()),
-        provenance: Some(crate::ReportProvenance {
+        provenance: Some(ReportProvenance {
+            component_versions: vec![
+                ("QCI".into(), QCI_VERSION.into()),
+                ("QReport".into(), QREPORT_VERSION.into()),
+            ],
             component_revisions: vec![(
                 "QCI".into(),
-                "58230c4e90c189a62f125ded9116c4f4eea54140".into(),
+                "e449fa5bc9743557078e98579f15b56059ad557e".into(),
             )],
-            ..crate::ReportProvenance::default()
+            ..ReportProvenance::default()
         }),
         sections: vec![
             Section::new("Circuit summary").with_block(Block::Table(summary)),
@@ -279,21 +283,17 @@ pub fn optimization_application_report(
             "Applied {} explicitly selected, proof-gated rewrite candidate(s). The original QCI circuit was not mutated.",
             result.applied_rewrites.len()
         )),
-        provenance: Some(crate::ReportProvenance {
+        provenance: Some(ReportProvenance {
+            component_versions: vec![
+                ("QCI".into(), QCI_VERSION.into()),
+                ("QOpt".into(), QOPT_VERSION.into()),
+                ("QProof".into(), QPROOF_VERSION.into()),
+                ("QReport".into(), QREPORT_VERSION.into()),
+            ],
             component_revisions: vec![
-                (
-                    "QCI".into(),
-                    "58230c4e90c189a62f125ded9116c4f4eea54140".into(),
-                ),
-                (
-                    "QOpt".into(),
-                    "9784704a0c3cf7730b128be31889c2fc84955036".into(),
-                ),
-                ("QProof version".into(), quosep_qopt::QPROOF_VERSION.into()),
-                (
-                    "QProof source revision".into(),
-                    quosep_qopt::QPROOF_SOURCE_REVISION.into(),
-                ),
+                ("QCI".into(), "e449fa5bc9743557078e98579f15b56059ad557e".into()),
+                ("QOpt".into(), "b181e44ba22e5e62d3d9a1007e62d5e11cae27c6".into()),
+                ("QProof".into(), QPROOF_SOURCE_REVISION.into()),
             ],
             execution_configuration: vec![(
                 "applied candidate count".into(),
