@@ -60,6 +60,30 @@ and execution status, paired summaries where available, and recorded provenance.
 It does not execute trials or invent missing data. Unsupported comparison kinds
 are identified rather than silently treated as paired analyses.
 
+### Persisting QReport output in QDB
+
+QReport exposes the JSON document and schema metadata expected by QDB's
+report-record API. No QDB crate dependency is required:
+
+~~~rust
+use quosep_qreport::{
+    render_qdb_document, QDB_FORMAT_JSON, QDB_SCHEMA_ID, QDB_SCHEMA_VERSION,
+};
+
+let document = render_qdb_document(&report)?;
+db.store_report(
+    &run.id,
+    QDB_SCHEMA_ID,
+    QDB_SCHEMA_VERSION,
+    QDB_FORMAT_JSON,
+    &document,
+).await?;
+~~~
+
+QDB owns the report record ID and creation timestamp. QReport owns the
+document schema and rendering; the stored document is the structured report
+model, while the QReport JSON export remains available as a versioned envelope.
+
 ### Circuit structure and selected optimization reports
 
 With `platform-adapters`, QReport also exposes read-only structural analysis and a report for explicitly applied QOpt candidates:
