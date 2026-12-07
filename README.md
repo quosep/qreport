@@ -82,7 +82,7 @@ db.store_report(
 
 QDB owns the report record ID and creation timestamp. QReport owns the
 document schema and rendering; the stored document is the structured report
-model, while the QReport JSON export remains available as a versioned envelope.
+model, while the QReport JSON export remains available as a QReport-SemVer-governed envelope.
 
 ### Circuit structure and selected optimization reports
 
@@ -185,6 +185,8 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error report.tex
 QReport does not enable shell escape or execute external commands. The caller controls the TeX engine, package installation, and compilation environment.
 
 ## Output formats and provenance
+
+The report records component SemVer values separately from exact source commit revisions. No Quosep-wide umbrella version is maintained.
 
 The structured report can be emitted in four forms:
 
