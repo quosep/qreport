@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use quosep_qci::{Circuit, Operation, QCI_VERSION};
 use quosep_qopt::{
-    SelectedOptimizationResult, QOPT_VERSION, QPROOF_SOURCE_REVISION, QPROOF_VERSION,
+    QOPT_VERSION, QPROOF_SOURCE_REVISION, QPROOF_VERSION, SelectedOptimizationResult,
 };
 use thiserror::Error;
 
@@ -297,7 +297,10 @@ pub fn optimization_application_report(
                     "QCI".into(),
                     "e449fa5bc9743557078e98579f15b56059ad557e".into(),
                 ),
-                ("QOpt".into(), "b181e44ba22e5e62d3d9a1007e62d5e11cae27c6".into()),
+                (
+                    "QOpt".into(),
+                    "b181e44ba22e5e62d3d9a1007e62d5e11cae27c6".into(),
+                ),
                 ("QProof".into(), QPROOF_SOURCE_REVISION.into()),
             ],
             execution_configuration: vec![(
