@@ -259,6 +259,9 @@ pub fn experiment_report(experiment: &Experiment) -> Result<Report, ExperimentRe
     limitations.blocks.push(Block::Paragraph(
         "This report summarizes recorded observations only. It does not execute workloads, establish causality, independently verify correctness evidence, or infer unrecorded environment details.".into(),
     ));
+    limitations.blocks.push(Block::Paragraph(
+        "QExperiment currently reports an approximate fixed 95% paired confidence interval. The configured confidence level is displayed as protocol metadata but does not change that interval yet.".into(),
+    ));
     limitations.blocks.push(Block::Table(Table::new(
         vec!["Correctness status".into(), "Observation count".into()],
         correctness_counts
