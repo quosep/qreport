@@ -30,6 +30,6 @@ quosep-qci = { git = "https://github.com/quosep/qci", rev = "e449fa5bc9743557078
 quosep-qsim = { git = "https://github.com/quosep/qsim", rev = "5c2dceb0642e1dc764f17d3f637951851aa3e09f", optional = true }
 quosep-qplanner = { git = "https://github.com/quosep/qplanner", rev = "17bf044d3463fbb9f7541e45c727da76d50509e1", optional = true }
 quosep-qopt = { git = "https://github.com/quosep/qopt", rev = "b181e44ba22e5e62d3d9a1007e62d5e11cae27c6", optional = true }
-quosep-qshrink = { git = "https://github.com/quosep/qshrink", rev = "0454732d412006916de3f59135359f4ce06f7851", optional = true }
+quosep-qshrink = { git = "https://github.com/quosep/qshrink", rev = "85d9ace2251f5c113e712ba52b3a9df37f9874a9", optional = true }
 
 quosep-qexperiment = { git = "https://github.com/quosep/qexperiment", rev = "ee3f81282b15025a88aaa1086cf489ebac03c5f9", optional = true }
