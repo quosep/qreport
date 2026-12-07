@@ -1,7 +1,9 @@
 use std::collections::BTreeMap;
 
 use quosep_qci::{Circuit, Gate, Operation, QCI_VERSION};
-use quosep_qopt::{OptimizationResult, ProofStatus, QOPT_VERSION, QPROOF_SOURCE_REVISION, QPROOF_VERSION};
+use quosep_qopt::{
+    OptimizationResult, ProofStatus, QOPT_VERSION, QPROOF_SOURCE_REVISION, QPROOF_VERSION,
+};
 use quosep_qplanner::{ExecutionPlan, QPLANNER_VERSION};
 use quosep_qshrink::{ShrinkResult, QSHRINK_VERSION};
 use quosep_qsim::{ExecutionOutput, QSIM_VERSION};
