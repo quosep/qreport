@@ -139,6 +139,41 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ~~~
 
+### End-to-end QDB → QExperiment → QReport flow
+
+The two adapters compose without making either library depend on QDB:
+
+~~~rust
+use quosep_qexperiment::{Experiment, QDB_RESULT_NAME};
+use quosep_qreport::{
+    experiment_report, render_qdb_document, QDB_FORMAT_JSON, QDB_SCHEMA_ID,
+    QDB_SCHEMA_VERSION,
+};
+
+let record = db
+    .results_named(&run.id, QDB_RESULT_NAME)
+    .await?
+    .into_iter()
+    .next()
+    .ok_or("QExperiment document not found")?;
+let experiment = Experiment::from_qdb_payload(&record.payload)?;
+let report = experiment_report(&experiment)?;
+let document = render_qdb_document(&report)?;
+db.store_report(
+    &run.id,
+    QDB_SCHEMA_ID,
+    QDB_SCHEMA_VERSION,
+    QDB_FORMAT_JSON,
+    &document,
+)
+.await?;
+~~~
+
+The experiment document remains an immutable input record; the generated
+report is appended as a separate QDB report record. Re-running analysis can
+therefore produce a new report without overwriting the original observations
+or previous reports.
+
 ## Compile the generated report
 
 Install a TeX distribution with the selected packages (for example, TeX Live with quantikz, physics, or braket) and compile explicitly:
