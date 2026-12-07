@@ -287,11 +287,15 @@ pub fn optimization_application_report(
                 ),
                 (
                     "QOpt".into(),
-                    "acaf6815aaa37ec74275c29062eecded9dabf4ec".into(),
+                    "9784704a0c3cf7730b128be31889c2fc84955036".into(),
                 ),
                 (
-                    "QProof catalog".into(),
-                    quosep_qopt::QPROOF_CATALOG_REVISION.into(),
+                    "QProof version".into(),
+                    quosep_qopt::QPROOF_VERSION.into(),
+                ),
+                (
+                    "QProof source revision".into(),
+                    quosep_qopt::QPROOF_SOURCE_REVISION.into(),
                 ),
             ],
             execution_configuration: vec![(
@@ -388,7 +392,7 @@ mod tests {
             .operations
             .push(Operation::Gate(GateOperation::new(Gate::X, vec![0])));
         let proposals =
-            quosep_qopt::generate_candidates(&circuit, &quosep_qopt::ProofCatalog::qproof_v1())
+            quosep_qopt::generate_candidates(&circuit, &quosep_qopt::ProofCatalog::qproof())
                 .unwrap();
         let fingerprint = proposals.candidates[0].fingerprint;
         let selected = quosep_qopt::apply_selected_candidates(&circuit, &[fingerprint]).unwrap();
