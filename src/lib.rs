@@ -45,7 +45,7 @@ pub struct Report {
 /// Caller-supplied environment and artifact provenance for reproducibility.
 #[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
 pub struct ReportProvenance {
-    pub quosep_version: Option<String>,
+    pub component_versions: Vec<(String, String)>,
     pub source_revision: Option<String>,
     pub component_revisions: Vec<(String, String)>,
     pub platform: Option<String>,
