@@ -1,10 +1,12 @@
 use std::collections::BTreeMap;
 
 use quosep_qci::{Circuit, Operation, QCI_VERSION};
-use quosep_qopt::{SelectedOptimizationResult, QOPT_VERSION, QPROOF_SOURCE_REVISION, QPROOF_VERSION};
+use quosep_qopt::{
+    SelectedOptimizationResult, QOPT_VERSION, QPROOF_SOURCE_REVISION, QPROOF_VERSION,
+};
 use thiserror::Error;
 
-use crate::{Block, Report, ReportProvenance, Section, Table, QREPORT_VERSION};
+use crate::{Block, QREPORT_VERSION, Report, ReportProvenance, Section, Table};
 
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
 pub enum CircuitAnalysisError {
@@ -291,7 +293,10 @@ pub fn optimization_application_report(
                 ("QReport".into(), QREPORT_VERSION.into()),
             ],
             component_revisions: vec![
-                ("QCI".into(), "e449fa5bc9743557078e98579f15b56059ad557e".into()),
+                (
+                    "QCI".into(),
+                    "e449fa5bc9743557078e98579f15b56059ad557e".into(),
+                ),
                 ("QOpt".into(), "b181e44ba22e5e62d3d9a1007e62d5e11cae27c6".into()),
                 ("QProof".into(), QPROOF_SOURCE_REVISION.into()),
             ],
