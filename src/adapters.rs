@@ -10,8 +10,8 @@ use crate::{Block, CircuitCell, CircuitDiagram, Report, ReportProvenance, Sectio
 const QCI_REVISION: &str = "58230c4e90c189a62f125ded9116c4f4eea54140";
 const QSIM_REVISION: &str = "b62c496c02452ece42db77589fecb08f0cb7e66d";
 const QPLANNER_REVISION: &str = "bf7f7b733e93c0e3eef79649d1f601b67f4c18a1";
-const QOPT_REVISION: &str = "acaf6815aaa37ec74275c29062eecded9dabf4ec";
-const QSHRINK_REVISION: &str = "d2f99b2e50171410549a46300fe2f1de269d06ca";
+const QOPT_REVISION: &str = "9784704a0c3cf7730b128be31889c2fc84955036";
+const QSHRINK_REVISION: &str = "0cedb5f67772cd07150caf43a8b6e0d2794cef28";
 
 /// Builds a LaTeX-ready execution report from the canonical QCI circuit,
 /// QPlanner plan, and QSim result. No component state is mutated.
@@ -209,12 +209,13 @@ pub fn optimization_report(circuit: &Circuit, result: &OptimizationResult) -> Re
         title: "Quosep optimization proposals".into(),
         authors: vec!["Quosep".into()],
         abstract_text: Some(
-            "QOpt generated proof-aware rewrite proposals using the pinned QProof catalog. Proposals are not applied to the input circuit.".into(),
+            "QOpt generated proof-aware rewrite proposals using the QProof SemVer release. Proposals are not applied to the input circuit.".into(),
         ),
         sections: vec![
             Section::new("Proof catalog").with_block(Block::Paragraph(format!(
-                "Catalog revision: {}. The catalog metadata is backed by the QProof source revision pinned by QOpt.",
-                result.proof_catalog_revision
+                "QProof version: {}. Source revision: {}.",
+                result.qproof_version,
+                result.qproof_source_revision.unwrap_or("unavailable")
             ))),
             Section::new("Input circuit").with_block(circuit_block(circuit)),
             Section::new("Rewrite proposals").with_block(Block::Table(candidates)),
@@ -226,7 +227,9 @@ pub fn optimization_report(circuit: &Circuit, result: &OptimizationResult) -> Re
             component_revisions: vec![
                 ("QCI".into(), QCI_REVISION.into()),
                 ("QOpt".into(), QOPT_REVISION.into()),
-                ("QProof catalog".into(), result.proof_catalog_revision.into()),
+                ("QProof version".into(), result.qproof_version.into()),
+                ("QProof source revision".into(), result.qproof_source_revision.unwrap_or("unavailable").into()),
+                ("QProof source revision".into(), result.qproof_source_revision.unwrap_or("unavailable").into()),
             ],
             ..ReportProvenance::default()
         }),
@@ -337,8 +340,9 @@ pub fn proof_report(result: &OptimizationResult) -> Report {
         sections: vec![
             Section::new("Proof catalog")
                 .with_block(Block::Paragraph(format!(
-                    "QProof catalog revision: {}",
-                    result.proof_catalog_revision
+                    "QProof version: {}",
+                    result.qproof_version,
+                    result.qproof_source_revision.unwrap_or("unavailable")
                 )))
                 .with_block(Block::Table(summary)),
             Section::new("Candidate proof evidence").with_block(Block::Table(evidence)),
@@ -347,7 +351,7 @@ pub fn proof_report(result: &OptimizationResult) -> Report {
         provenance: Some(ReportProvenance {
             component_revisions: vec![
                 ("QOpt".into(), QOPT_REVISION.into()),
-                ("QProof catalog".into(), result.proof_catalog_revision.into()),
+                ("QProof version".into(), result.qproof_version.into()),
             ],
             ..ReportProvenance::default()
         }),
@@ -601,7 +605,7 @@ mod tests {
         circuit
             .operations
             .push(Operation::Gate(GateOperation::new(Gate::X, vec![0])));
-        let result = generate_candidates(&circuit, &ProofCatalog::qproof_v1()).unwrap();
+        let result = generate_candidates(&circuit, &ProofCatalog::qproof()).unwrap();
         let report = optimization_report(&circuit, &result);
         let tex = crate::render(&report, crate::LatexConfig::default()).unwrap();
         assert!(tex.contains("pauli.x.involution"));
@@ -617,7 +621,7 @@ mod tests {
         circuit
             .operations
             .push(Operation::Gate(GateOperation::new(Gate::X, vec![0])));
-        let result = generate_candidates(&circuit, &ProofCatalog::qproof_v1()).unwrap();
+        let result = generate_candidates(&circuit, &ProofCatalog::qproof()).unwrap();
         let report = proof_report(&result);
         let tex = crate::render(&report, crate::LatexConfig::default()).unwrap();
         assert!(tex.contains("QProof catalog revision"));
