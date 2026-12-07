@@ -24,6 +24,12 @@ mod adapters;
 #[cfg(feature = "platform-adapters")]
 pub use adapters::{execution_report, optimization_report, proof_report, shrink_report};
 
+
+#[cfg(feature = "platform-adapters")]
+mod experiment;
+#[cfg(feature = "platform-adapters")]
+pub use experiment::{ExperimentReportError, experiment_report};
+
 /// A report ready for LaTeX rendering.
 #[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
 pub struct Report {
