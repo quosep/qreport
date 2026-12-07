@@ -8,7 +8,7 @@ mod output;
 mod render;
 
 pub use output::{
-    OutputError, QDB_FORMAT_JSON, QDB_SCHEMA_ID, QDB_SCHEMA_VERSION, render_csv, render_html,
+    OutputError, QDB_FORMAT_JSON, QREPORT_SCHEMA_ID, QREPORT_VERSION, render_csv, render_html,
     render_json, render_qdb_document,
 };
 
