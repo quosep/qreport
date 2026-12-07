@@ -82,8 +82,8 @@ pub fn render(report: &Report, config: LatexConfig) -> Result<String, LatexError
 
     if let Some(provenance) = &report.provenance {
         let mut rows = Vec::new();
-        if let Some(value) = &provenance.quosep_version {
-            rows.push(vec!["Quosep version".into(), value.clone()]);
+        for (component, version) in &provenance.component_versions {
+            rows.push(vec![format!("{component} SemVer"), version.clone()]);
         }
         if let Some(value) = &provenance.source_revision {
             rows.push(vec!["Source revision".into(), value.clone()]);
@@ -304,9 +304,9 @@ mod tests {
     fn provenance_metadata_is_rendered_as_a_separate_section() {
         let report = Report {
             provenance: Some(crate::ReportProvenance {
-                quosep_version: Some("0.1.0".into()),
+                component_versions: vec![("QCI".into(), quosep_qci::QCI_VERSION.into())],
                 random_seed: Some(42),
-                component_revisions: vec![("QCI".into(), "1.0".into())],
+                component_revisions: vec![("QCI".into(), "e449fa5bc9743557078e98579f15b56059ad557e".into())],
                 ..crate::ReportProvenance::default()
             }),
             ..Report::default()
@@ -315,6 +315,7 @@ mod tests {
         assert!(tex.contains("Reproducibility and provenance"));
         assert!(tex.contains("Random seed"));
         assert!(tex.contains("42"));
+        assert!(tex.contains("QCI SemVer"));
         assert!(tex.contains("QCI revision"));
     }
 
