@@ -4,6 +4,13 @@ use thiserror::Error;
 
 use crate::{Block, Report, Table};
 
+/// QDB report schema identifier for serialized QReport documents.
+pub const QDB_SCHEMA_ID: &str = "quosep.qreport";
+/// Current QDB report schema version.
+pub const QDB_SCHEMA_VERSION: u32 = 1;
+/// QDB format label for the JSON report document.
+pub const QDB_FORMAT_JSON: &str = "json";
+
 #[derive(Debug, Error)]
 pub enum OutputError {
     #[error("failed to serialize QReport JSON: {0}")]
@@ -16,11 +23,20 @@ pub enum OutputError {
 /// text and must not be treated as safe input when rendered or compiled elsewhere.
 pub fn render_json(report: &Report) -> Result<String, OutputError> {
     let document = serde_json::json!({
-        "schema": "quosep.qreport",
-        "schema_version": 1,
+        "schema": QDB_SCHEMA_ID,
+        "schema_version": QDB_SCHEMA_VERSION,
         "report": report,
     });
     Ok(serde_json::to_string_pretty(&document)?)
+}
+
+/// Converts the structured report model into a JSON value for QDB's report API.
+///
+/// Store this value with Database::store_report using QDB_SCHEMA_ID,
+/// QDB_SCHEMA_VERSION, and QDB_FORMAT_JSON. QDB owns record IDs and timestamps;
+/// this function only serializes the report document.
+pub fn render_qdb_document(report: &Report) -> Result<serde_json::Value, OutputError> {
+    Ok(serde_json::to_value(report)?)
 }
 
 /// Renders a standalone HTML report without scripts, remote assets, or raw HTML
