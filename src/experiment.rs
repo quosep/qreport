@@ -31,10 +31,7 @@ pub fn experiment_report(experiment: &Experiment) -> Result<Report, ExperimentRe
         vec!["Field".into(), "Value".into()],
         vec![
             vec!["Experiment ID".into(), experiment.id.clone()],
-            vec![
-                "QExperiment SemVer".into(),
-                QEXPERIMENT_VERSION.into(),
-            ],
+            vec!["QExperiment SemVer".into(), QEXPERIMENT_VERSION.into()],
             vec!["Arms".into(), experiment.arms.len().to_string()],
             vec!["Workloads".into(), experiment.workloads.len().to_string()],
             vec![
