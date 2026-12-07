@@ -6,7 +6,7 @@ QReport generates reproducible LaTeX reports from structured Quosep result and d
 
 Rust report library with LaTeX, versioned JSON, standalone HTML, and normalized CSV output. Optional typed adapters cover QCI circuit structure, QSim execution summaries, QPlanner decisions, QOpt proposals and selected rewrites, QProof proof audits, and QShrink traces. QReport assembles supplied results; it does not execute, optimize, or independently verify circuits.
 
-CI: [run 47605815915](https://github.com/quosep/qreport/actions/runs/47631221703) — formatting, Clippy with warnings denied, and all tests pass.
+CI: [run 47605815915](https://github.com/quosep/qreport/actions/runs/47779373549) — formatting, Clippy with warnings denied, and all tests pass.
 
 ## Default LaTeX packages
 
