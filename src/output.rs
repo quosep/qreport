@@ -338,6 +338,16 @@ mod tests {
     }
 
     #[test]
+    fn qdb_document_uses_the_report_schema_contract() {
+        let report = sample_report();
+        let document = render_qdb_document(&report).unwrap();
+        assert_eq!(document["title"], "A < B");
+        assert_eq!(QDB_SCHEMA_ID, "quosep.qreport");
+        assert_eq!(QDB_SCHEMA_VERSION, 1);
+        assert_eq!(QDB_FORMAT_JSON, "json");
+    }
+
+    #[test]
     fn json_serializes_tagged_circuit_cells() {
         let report = Report {
             sections: vec![Section {
