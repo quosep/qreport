@@ -1,8 +1,6 @@
 use std::collections::BTreeMap;
 
-use quosep_qexperiment::{
-    ArmRole, ComparisonKind, Experiment, ExperimentError,
-};
+use quosep_qexperiment::{ArmRole, ComparisonKind, Experiment, ExperimentError};
 
 use crate::{Block, Report, ReportProvenance, Section, Table};
 
@@ -31,17 +29,35 @@ pub fn experiment_report(experiment: &Experiment) -> Result<Report, ExperimentRe
         vec!["Field".into(), "Value".into()],
         vec![
             vec!["Experiment ID".into(), experiment.id.clone()],
-            vec!["Protocol version".into(), experiment.protocol_version.to_string()],
+            vec![
+                "Protocol version".into(),
+                experiment.protocol_version.to_string(),
+            ],
             vec!["Arms".into(), experiment.arms.len().to_string()],
             vec!["Workloads".into(), experiment.workloads.len().to_string()],
-            vec!["Environments".into(), experiment.environments.len().to_string()],
+            vec![
+                "Environments".into(),
+                experiment.environments.len().to_string(),
+            ],
             vec!["Trials".into(), experiment.trials.len().to_string()],
-            vec!["Observations".into(), experiment.observations.len().to_string()],
-            vec!["Comparisons".into(), experiment.comparisons.len().to_string()],
-            vec!["Analysis method".into(), experiment.analysis_plan.method.clone()],
+            vec![
+                "Observations".into(),
+                experiment.observations.len().to_string(),
+            ],
+            vec![
+                "Comparisons".into(),
+                experiment.comparisons.len().to_string(),
+            ],
+            vec![
+                "Analysis method".into(),
+                experiment.analysis_plan.method.clone(),
+            ],
             vec![
                 "Configured confidence level".into(),
-                format!("{:.2}%", experiment.analysis_plan.confidence_level_basis_points as f64 / 100.0),
+                format!(
+                    "{:.2}%",
+                    experiment.analysis_plan.confidence_level_basis_points as f64 / 100.0
+                ),
             ],
         ],
     )));
@@ -49,48 +65,116 @@ pub fn experiment_report(experiment: &Experiment) -> Result<Report, ExperimentRe
 
     let mut arms = Section::new("Experimental arms");
     arms.blocks.push(Block::Table(Table::new(
-        vec!["ID".into(), "Name".into(), "Role".into(), "Configuration".into()],
-        experiment.arms.iter().map(|arm| vec![
-            arm.id.clone(), arm.name.clone(), format!("{:?}", arm.role), arm.configuration.clone(),
-        ]).collect(),
+        vec![
+            "ID".into(),
+            "Name".into(),
+            "Role".into(),
+            "Configuration".into(),
+        ],
+        experiment
+            .arms
+            .iter()
+            .map(|arm| {
+                vec![
+                    arm.id.clone(),
+                    arm.name.clone(),
+                    format!("{:?}", arm.role),
+                    arm.configuration.clone(),
+                ]
+            })
+            .collect(),
     )));
     report.sections.push(arms);
 
     let mut workload_section = Section::new("Workloads");
     workload_section.blocks.push(Block::Table(Table::new(
-        vec!["ID".into(), "Fingerprint".into(), "Generator".into(), "Parameters".into()],
-        experiment.workloads.iter().map(|workload| vec![
-            workload.id.clone(), workload.fingerprint.clone(),
-            workload.generator.clone().unwrap_or_else(|| "Not recorded".into()),
-            format_map(&workload.parameters),
-        ]).collect(),
+        vec![
+            "ID".into(),
+            "Fingerprint".into(),
+            "Generator".into(),
+            "Parameters".into(),
+        ],
+        experiment
+            .workloads
+            .iter()
+            .map(|workload| {
+                vec![
+                    workload.id.clone(),
+                    workload.fingerprint.clone(),
+                    workload
+                        .generator
+                        .clone()
+                        .unwrap_or_else(|| "Not recorded".into()),
+                    format_map(&workload.parameters),
+                ]
+            })
+            .collect(),
     )));
     report.sections.push(workload_section);
 
     let mut environment_section = Section::new("Environments");
     environment_section.blocks.push(Block::Table(Table::new(
-        vec!["ID".into(), "Host".into(), "OS".into(), "Runtime".into(), "Compiler".into(), "Device".into()],
-        experiment.environments.iter().map(|env| vec![
-            env.id.clone(), optional(&env.host), optional(&env.operating_system),
-            optional(&env.runtime), optional(&env.compiler), optional(&env.device),
-        ]).collect(),
+        vec![
+            "ID".into(),
+            "Host".into(),
+            "OS".into(),
+            "Runtime".into(),
+            "Compiler".into(),
+            "Device".into(),
+        ],
+        experiment
+            .environments
+            .iter()
+            .map(|env| {
+                vec![
+                    env.id.clone(),
+                    optional(&env.host),
+                    optional(&env.operating_system),
+                    optional(&env.runtime),
+                    optional(&env.compiler),
+                    optional(&env.device),
+                ]
+            })
+            .collect(),
     )));
     report.sections.push(environment_section);
 
     let mut trial_section = Section::new("Trial and correctness status");
-    let observations: BTreeMap<&str, _> = experiment.observations.iter()
-        .map(|observation| (observation.trial_id.as_str(), observation)).collect();
+    let observations: BTreeMap<&str, _> = experiment
+        .observations
+        .iter()
+        .map(|observation| (observation.trial_id.as_str(), observation))
+        .collect();
     trial_section.blocks.push(Block::Table(Table::new(
-        vec!["Trial".into(), "Arm".into(), "Workload".into(), "Replicate".into(), "Kind".into(), "Correctness".into(), "Execution".into()],
-        experiment.trials.iter().map(|trial| {
-            let observation = observations.get(trial.id.as_str());
-            vec![
-                trial.id.clone(), trial.arm_id.clone(), trial.workload_id.clone(),
-                trial.replicate.to_string(), format!("{:?}", trial.kind),
-                observation.map(|o| format!("{:?}", o.correctness)).unwrap_or_else(|| "No observation".into()),
-                observation.map(|o| o.execution_status.clone()).unwrap_or_else(|| "Not recorded".into()),
-            ]
-        }).collect(),
+        vec![
+            "Trial".into(),
+            "Arm".into(),
+            "Workload".into(),
+            "Replicate".into(),
+            "Kind".into(),
+            "Correctness".into(),
+            "Execution".into(),
+        ],
+        experiment
+            .trials
+            .iter()
+            .map(|trial| {
+                let observation = observations.get(trial.id.as_str());
+                vec![
+                    trial.id.clone(),
+                    trial.arm_id.clone(),
+                    trial.workload_id.clone(),
+                    trial.replicate.to_string(),
+                    format!("{:?}", trial.kind),
+                    observation
+                        .map(|o| format!("{:?}", o.correctness))
+                        .unwrap_or_else(|| "No observation".into()),
+                    observation
+                        .map(|o| o.execution_status.clone())
+                        .unwrap_or_else(|| "Not recorded".into()),
+                ]
+            })
+            .collect(),
     )));
     report.sections.push(trial_section);
 
@@ -98,18 +182,28 @@ pub fn experiment_report(experiment: &Experiment) -> Result<Report, ExperimentRe
         let mut section = Section::new(format!("Comparison: {}", comparison.id));
         section.blocks.push(Block::Paragraph(format!(
             "Comparison kind: {:?}. Declared metrics: {}.",
-            comparison.kind, comparison.metric_names.join(", ")
+            comparison.kind,
+            comparison.metric_names.join(", ")
         )));
         if comparison.kind == ComparisonKind::Paired {
             let control_id = comparison.arm_ids.iter().find(|id| {
-                experiment.arms.iter().any(|arm| &arm.id == *id && arm.role == ArmRole::Control)
+                experiment
+                    .arms
+                    .iter()
+                    .any(|arm| &arm.id == *id && arm.role == ArmRole::Control)
             });
-            let treatment_ids: Vec<&String> = comparison.arm_ids.iter()
-                .filter(|id| Some(*id) != control_id).collect();
+            let treatment_ids: Vec<&String> = comparison
+                .arm_ids
+                .iter()
+                .filter(|id| Some(*id) != control_id)
+                .collect();
             for treatment_id in treatment_ids {
-                let treatment_name = experiment.arms.iter()
+                let treatment_name = experiment
+                    .arms
+                    .iter()
                     .find(|arm| &arm.id == treatment_id)
-                    .map(|arm| arm.name.as_str()).unwrap_or(treatment_id);
+                    .map(|arm| arm.name.as_str())
+                    .unwrap_or(treatment_id);
                 for metric_name in &comparison.metric_names {
                     match experiment.paired_summary(&comparison.id, treatment_id, metric_name) {
                         Ok(summary) => {
@@ -151,22 +245,41 @@ pub fn experiment_report(experiment: &Experiment) -> Result<Report, ExperimentRe
         report.sections.push(section);
     }
 
-    let correctness_counts = experiment.observations.iter().fold(BTreeMap::new(), |mut counts, observation| {
-        *counts.entry(format!("{:?}", observation.correctness)).or_insert(0usize) += 1;
-        counts
-    });
+    let correctness_counts =
+        experiment
+            .observations
+            .iter()
+            .fold(BTreeMap::new(), |mut counts, observation| {
+                *counts
+                    .entry(format!("{:?}", observation.correctness))
+                    .or_insert(0usize) += 1;
+                counts
+            });
     let mut limitations = Section::new("Interpretation and limitations");
     limitations.blocks.push(Block::Paragraph(
         "This report summarizes recorded observations only. It does not execute workloads, establish causality, independently verify correctness evidence, or infer unrecorded environment details.".into(),
     ));
     limitations.blocks.push(Block::Table(Table::new(
         vec!["Correctness status".into(), "Observation count".into()],
-        correctness_counts.into_iter().map(|(status, count)| vec![status, count.to_string()]).collect(),
+        correctness_counts
+            .into_iter()
+            .map(|(status, count)| vec![status, count.to_string()])
+            .collect(),
     )));
     limitations.blocks.push(Block::Paragraph(format!(
         "Warm-up trials are {} by the analysis plan. Explicitly excluded trial IDs: {}.",
-        if experiment.analysis_plan.include_warmups { "included" } else { "excluded" },
-        experiment.analysis_plan.excluded_trial_ids.iter().cloned().collect::<Vec<_>>().join(", ")
+        if experiment.analysis_plan.include_warmups {
+            "included"
+        } else {
+            "excluded"
+        },
+        experiment
+            .analysis_plan
+            .excluded_trial_ids
+            .iter()
+            .cloned()
+            .collect::<Vec<_>>()
+            .join(", ")
     )));
     report.sections.push(limitations);
     Ok(report)
@@ -194,11 +307,19 @@ fn optional(value: &Option<String>) -> String {
 }
 
 fn format_map(values: &BTreeMap<String, String>) -> String {
-    if values.is_empty() { "None".into() }
-    else { values.iter().map(|(key, value)| format!("{key}={value}")).collect::<Vec<_>>().join("; ") }
+    if values.is_empty() {
+        "None".into()
+    } else {
+        values
+            .iter()
+            .map(|(key, value)| format!("{key}={value}"))
+            .collect::<Vec<_>>()
+            .join("; ")
+    }
 }
 
 
+#[rustfmt::skip]
 #[cfg(test)]
 mod tests {
     use super::*;
