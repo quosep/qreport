@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use quosep_qexperiment::{ArmRole, ComparisonKind, Experiment, ExperimentError, QEXPERIMENT_VERSION};
 
-use crate::{Block, Report, ReportProvenance, Section, Table};
+use crate::{Block, Report, ReportProvenance, Section, Table, QREPORT_VERSION};
 
 #[derive(Debug, thiserror::Error)]
 pub enum ExperimentReportError {
@@ -289,16 +289,23 @@ pub fn experiment_report(experiment: &Experiment) -> Result<Report, ExperimentRe
 }
 
 fn experiment_provenance(experiment: &Experiment) -> ReportProvenance {
+    let mut versions = vec![
+        ("QExperiment".into(), QEXPERIMENT_VERSION.into()),
+        ("QReport".into(), QREPORT_VERSION.into()),
+    ];
     let mut revisions = Vec::new();
     let mut configuration = Vec::new();
     for (key, value) in &experiment.provenance {
-        if key.ends_with("_revision") || key.ends_with(".revision") {
+        if key.ends_with("_version") || key.ends_with(".version") {
+            versions.push((key.clone(), value.clone()));
+        } else if key.ends_with("_revision") || key.ends_with(".revision") {
             revisions.push((key.clone(), value.clone()));
         } else {
             configuration.push((key.clone(), value.clone()));
         }
     }
     ReportProvenance {
+        component_versions: versions,
         component_revisions: revisions,
         execution_configuration: configuration,
         ..ReportProvenance::default()
