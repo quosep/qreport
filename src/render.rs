@@ -306,7 +306,10 @@ mod tests {
             provenance: Some(crate::ReportProvenance {
                 component_versions: vec![("QCI".into(), quosep_qci::QCI_VERSION.into())],
                 random_seed: Some(42),
-                component_revisions: vec![("QCI".into(), "e449fa5bc9743557078e98579f15b56059ad557e".into())],
+                component_revisions: vec![(
+                    "QCI".into(),
+                    "e449fa5bc9743557078e98579f15b56059ad557e".into(),
+                )],
                 ..crate::ReportProvenance::default()
             }),
             ..Report::default()
