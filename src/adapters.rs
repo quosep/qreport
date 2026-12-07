@@ -5,10 +5,12 @@ use quosep_qopt::{
     OptimizationResult, ProofStatus, QOPT_VERSION, QPROOF_SOURCE_REVISION, QPROOF_VERSION,
 };
 use quosep_qplanner::{ExecutionPlan, QPLANNER_VERSION};
-use quosep_qshrink::{ShrinkResult, QSHRINK_VERSION};
+use quosep_qshrink::{QSHRINK_VERSION, ShrinkResult};
 use quosep_qsim::{ExecutionOutput, QSIM_VERSION};
 
-use crate::{Block, CircuitCell, CircuitDiagram, Report, ReportProvenance, Section, Table, QREPORT_VERSION};
+use crate::{
+    Block, CircuitCell, CircuitDiagram, QREPORT_VERSION, Report, ReportProvenance, Section, Table,
+};
 const QCI_REVISION: &str = "e449fa5bc9743557078e98579f15b56059ad557e";
 const QSIM_REVISION: &str = "17474db6a2a86c05ed8bc28805b9360a18b8dfd5";
 const QPLANNER_REVISION: &str = "06c0c02f803b1f581e87c7fd957333acc54f234c";
