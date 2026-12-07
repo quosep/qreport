@@ -318,7 +318,6 @@ fn format_map(values: &BTreeMap<String, String>) -> String {
     }
 }
 
-
 #[rustfmt::skip]
 #[cfg(test)]
 mod tests {
