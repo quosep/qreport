@@ -19,6 +19,7 @@ platform-adapters = [
     "dep:quosep-qplanner",
     "dep:quosep-qopt",
     "dep:quosep-qshrink",
+    "dep:quosep-qexperiment",
 ]
 
 [dependencies]
@@ -30,3 +31,5 @@ quosep-qsim = { git = "https://github.com/quosep/qsim", rev = "b62c496c02452ece4
 quosep-qplanner = { git = "https://github.com/quosep/qplanner", rev = "bf7f7b733e93c0e3eef79649d1f601b67f4c18a1", optional = true }
 quosep-qopt = { git = "https://github.com/quosep/qopt", rev = "acaf6815aaa37ec74275c29062eecded9dabf4ec", optional = true }
 quosep-qshrink = { git = "https://github.com/quosep/qshrink", rev = "d2f99b2e50171410549a46300fe2f1de269d06ca", optional = true }
+
+quosep-qexperiment = { git = "https://github.com/quosep/qexperiment", rev = "ee3f81282b15025a88aaa1086cf489ebac03c5f9", optional = true }
