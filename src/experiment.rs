@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use quosep_qexperiment::{ArmRole, ComparisonKind, Experiment, ExperimentError};
+use quosep_qexperiment::{ArmRole, ComparisonKind, Experiment, ExperimentError, QEXPERIMENT_VERSION};
 
 use crate::{Block, Report, ReportProvenance, Section, Table};
 
@@ -30,8 +30,8 @@ pub fn experiment_report(experiment: &Experiment) -> Result<Report, ExperimentRe
         vec![
             vec!["Experiment ID".into(), experiment.id.clone()],
             vec![
-                "Protocol version".into(),
-                experiment.protocol_version.to_string(),
+                "QExperiment SemVer".into(),
+                QEXPERIMENT_VERSION.into(),
             ],
             vec!["Arms".into(), experiment.arms.len().to_string()],
             vec!["Workloads".into(), experiment.workloads.len().to_string()],
@@ -326,7 +326,7 @@ mod tests {
     use super::*;
     use quosep_qexperiment::{
         AnalysisPlan, Arm, Comparison, ComparisonKind, CorrectnessStatus, Environment, MetricValue,
-        Observation, PROTOCOL_VERSION, Trial, TrialKind, Workload,
+        Observation, Trial, TrialKind, Workload,
     };
 
     fn sample_experiment() -> Experiment {
@@ -335,7 +335,6 @@ mod tests {
         provenance.insert("seed_policy".into(), "fixed".into());
         Experiment {
             id: "exp-1".into(),
-            protocol_version: PROTOCOL_VERSION,
             question: "Does the candidate reduce runtime?".into(),
             hypothesis: Some("The candidate reduces runtime.".into()),
             arms: vec![
@@ -442,7 +441,7 @@ mod tests {
     #[test]
     fn rejects_invalid_experiment_before_rendering() {
         let mut experiment = sample_experiment();
-        experiment.protocol_version += 1;
+        experiment.id.clear();
         assert!(experiment_report(&experiment).is_err());
     }
 }
