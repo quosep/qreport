@@ -4,7 +4,7 @@ QReport generates reproducible LaTeX reports from structured Quosep result and d
 
 ## Status
 
-Rust report library with LaTeX, versioned JSON, standalone HTML, and normalized CSV output. Optional typed adapters cover QCI circuit structure, QSim execution summaries, QPlanner decisions, QOpt proposals and selected rewrites, QProof proof audits, and QShrink traces. QReport assembles supplied results; it does not execute, optimize, or independently verify circuits.
+Rust report library with LaTeX, SemVer-governed JSON, standalone HTML, and normalized CSV output. Optional typed adapters cover QCI circuit structure, QSim execution summaries, QPlanner decisions, QOpt proposals and selected rewrites, QProof proof audits, and QShrink traces. QReport assembles supplied results; it does not execute, optimize, or independently verify circuits.
 
 CI: [run 47605815915](https://github.com/quosep/qreport/actions/runs/47779373549) — formatting, Clippy with warnings denied, and all tests pass.
 
@@ -38,7 +38,7 @@ The default QReport build remains a small standalone renderer. Enable `platform-
 quosep-qreport = { git = "https://github.com/quosep/qreport", rev = "c07288ce808a1d916a87f85d97fdeb9ee994ed46", features = ["platform-adapters"] }
 ~~~
 
-The feature exposes `execution_report`, `optimization_report`, and `shrink_report`. It preserves backend/plan metadata, proof rule and theorem references, shrink completion status and oracle trace. QCI negative controls render as open quantikz controls. These are in-process Rust adapters, not yet a versioned serialized artifact schema. QExperiment reports are also available through `experiment_report`, including paired summaries from recorded observations. QCUDA, Benchmarks, and QOrchestrator adapters remain future work.
+The feature exposes `execution_report`, `optimization_report`, and `shrink_report`. It preserves backend/plan metadata, proof rule and theorem references, shrink completion status and oracle trace. QCI negative controls render as open quantikz controls. These are in-process Rust adapters, not yet a SemVer-governed serialized artifact contract. QExperiment reports are also available through `experiment_report`, including paired summaries from recorded observations. QCUDA, Benchmarks, and QOrchestrator adapters remain future work.
 
 ### QExperiment reports
 
@@ -67,14 +67,14 @@ report-record API. No QDB crate dependency is required:
 
 ~~~rust
 use quosep_qreport::{
-    render_qdb_document, QDB_FORMAT_JSON, QDB_SCHEMA_ID, QDB_SCHEMA_VERSION,
+    render_qdb_document, QDB_FORMAT_JSON, QREPORT_SCHEMA_ID, QREPORT_VERSION,
 };
 
 let document = render_qdb_document(&report)?;
 db.store_report(
     &run.id,
-    QDB_SCHEMA_ID,
-    QDB_SCHEMA_VERSION,
+    QREPORT_SCHEMA_ID,
+    QREPORT_VERSION,
     QDB_FORMAT_JSON,
     &document,
 ).await?;
@@ -146,8 +146,8 @@ The two adapters compose without making either library depend on QDB:
 ~~~rust
 use quosep_qexperiment::{Experiment, QDB_RESULT_NAME};
 use quosep_qreport::{
-    experiment_report, render_qdb_document, QDB_FORMAT_JSON, QDB_SCHEMA_ID,
-    QDB_SCHEMA_VERSION,
+    experiment_report, render_qdb_document, QDB_FORMAT_JSON, QREPORT_SCHEMA_ID,
+    QREPORT_VERSION,
 };
 
 let record = db
@@ -161,8 +161,8 @@ let report = experiment_report(&experiment)?;
 let document = render_qdb_document(&report)?;
 db.store_report(
     &run.id,
-    QDB_SCHEMA_ID,
-    QDB_SCHEMA_VERSION,
+    QREPORT_SCHEMA_ID,
+    QREPORT_VERSION,
     QDB_FORMAT_JSON,
     &document,
 )
@@ -189,7 +189,7 @@ QReport does not enable shell escape or execute external commands. The caller co
 The structured report can be emitted in four forms:
 
 - `render`: LaTeX source for research-oriented documents and quantikz diagrams.
-- `render_json`: pretty JSON with the explicit `quosep.qreport` schema identifier and schema version 1.
+- `render_json`: pretty JSON with the explicit `quosep.qreport` schema identifier and QReport SemVer.
 - `render_html`: standalone HTML with escaped text, no scripts or remote assets. Trusted LaTeX is shown as source.
 - `render_csv`: normalized long-form CSV records for tables, paragraphs, lists, and circuit cells.
 
