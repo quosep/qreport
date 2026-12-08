@@ -210,3 +210,6 @@ cargo test --all-targets
 ~~~
 
 See the platform specification: https://github.com/quosep/docs/blob/main/specifications/qreport.md
+
+
+For circuits with structured classical-control blocks, the report adapter displays an explanatory note instead of flattening mutually exclusive branches into a misleading linear diagram. The current linear critical-path metric explicitly rejects those circuits.
