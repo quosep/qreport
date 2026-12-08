@@ -12,6 +12,8 @@ use crate::{Block, QREPORT_VERSION, Report, ReportProvenance, Section, Table};
 pub enum CircuitAnalysisError {
     #[error("invalid QCI circuit: {0}")]
     InvalidCircuit(String),
+    #[error("linear circuit metrics do not yet model mutually exclusive classical-control branches")]
+    UnsupportedDynamicControl,
 }
 
 /// Read-only structural metrics computed from a validated QCI circuit.
@@ -40,6 +42,9 @@ pub fn analyze_circuit(circuit: &Circuit) -> Result<CircuitMetrics, CircuitAnaly
     circuit
         .validate()
         .map_err(|e| CircuitAnalysisError::InvalidCircuit(e.to_string()))?;
+    if !circuit.blocks.is_empty() {
+        return Err(CircuitAnalysisError::UnsupportedDynamicControl);
+    }
     let n = circuit.num_qubits as usize;
     let mut per_qubit_operation_counts = vec![0; n];
     let mut depths = vec![0usize; n];
@@ -70,6 +75,9 @@ pub fn analyze_circuit(circuit: &Circuit) -> Result<CircuitMetrics, CircuitAnaly
                 resets += 1;
                 touched.push(*qubit);
                 false
+            }
+            Operation::IfElse { .. } => {
+                return Err(CircuitAnalysisError::UnsupportedDynamicControl);
             }
             Operation::Barrier { qubits, .. } => {
                 barriers += 1;
