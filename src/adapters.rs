@@ -474,7 +474,11 @@ pub fn shrink_report(
 }
 
 fn circuit_block(circuit: &Circuit) -> Block {
-    if circuit.num_qubits == 0 {
+    if !circuit.blocks.is_empty() {
+        Block::Paragraph(
+            "This circuit contains structured classical-control branches. A linear gate diagram is omitted to avoid flattening mutually exclusive paths.".into(),
+        )
+    } else if circuit.num_qubits == 0 {
         Block::Paragraph("This circuit contains no quantum wires.".into())
     } else {
         Block::Circuit(circuit_diagram(circuit))
@@ -534,7 +538,7 @@ fn circuit_diagram(circuit: &Circuit) -> CircuitDiagram {
                     }
                 }
             }
-            Operation::Gate(_) => {}
+            Operation::Gate(_) | Operation::IfElse { .. } => {}
         }
         columns.push(column);
     }
