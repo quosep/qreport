@@ -12,7 +12,9 @@ use crate::{Block, QREPORT_VERSION, Report, ReportProvenance, Section, Table};
 pub enum CircuitAnalysisError {
     #[error("invalid QCI circuit: {0}")]
     InvalidCircuit(String),
-    #[error("linear circuit metrics do not yet model mutually exclusive classical-control branches")]
+    #[error(
+        "linear circuit metrics do not yet model mutually exclusive classical-control branches"
+    )]
     UnsupportedDynamicControl,
 }
 
