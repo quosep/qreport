@@ -5,6 +5,8 @@ edition = "2024"
 rust-version = "1.85"
 description = "LaTeX report generation for the Quosep quantum development platform"
 license = "Apache-2.0"
+readme = "README.md"
+keywords = ["quantum", "reporting", "latex", "research", "quosep"]
 repository = "https://github.com/quosep/qreport"
 
 [lib]
