@@ -35,3 +35,5 @@ jobs:
         run: cargo clippy --all-targets --all-features -- -D warnings
       - name: Test
         run: cargo test --all-targets --all-features
+      - name: Validate crate package contents
+        run: cargo package --list
